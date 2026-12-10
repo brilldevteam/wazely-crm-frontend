@@ -2,6 +2,7 @@
 import { Button } from "@/src/elements/ui/button";
 import { Textarea } from "@/src/elements/ui/textarea";
 import { useChatTheme } from "@/src/hooks/useChatTheme";
+import { usePermissions } from "@/src/hooks/usePermissions";
 import { cn } from "@/src/lib/utils";
 import { useGetMessagesQuery, useSendMessageMutation, useUpdateChatStatusMutation } from "@/src/redux/api/chatApi";
 import { useCreateAttachmentMutation } from "@/src/redux/api/mediaApi";
@@ -50,10 +51,13 @@ const ChatArea: React.FC<ChatAreaProps> = ({ contactId, phoneNumberId, contactNa
   const { isCustom } = useChatTheme();
   const router = useRouter();
   const { user } = useAppSelector((state) => state.auth);
+  const { hasPermission } = usePermissions();
   const { is_demo_mode } = useAppSelector((state) => state.setting);
   const isAgent = user?.role === "agent";
   const { selectedChat, selectedPhoneNumberId, isMobileScreen, replyToMessage } = useAppSelector((state: RootState) => state.chat);
-  const isReadOnlyCoworker = isAgent && !selectedChat?.assignment?.is_mine;
+  const canReplyToAllConversations = hasPermission("reply_all.conversations");
+  const isCoworkerConversation = isAgent && !selectedChat?.assignment?.is_mine;
+  const isReplyRestricted = isCoworkerConversation && !canReplyToAllConversations;
   const { selectedWorkspace } = useAppSelector((state) => state.workspace);
   const isBaileys = selectedWorkspace?.waba_type === "baileys";
 
@@ -656,7 +660,7 @@ const ChatArea: React.FC<ChatAreaProps> = ({ contactId, phoneNumberId, contactNa
             </Button>
           )}
 
-          {!isReadOnlyCoworker && <Button
+          {!isCoworkerConversation && <Button
             variant="ghost"
             size="sm"
             onClick={handleToggleStatus}
@@ -757,7 +761,7 @@ const ChatArea: React.FC<ChatAreaProps> = ({ contactId, phoneNumberId, contactNa
         </div>
       )}
 
-      {isReadOnlyCoworker ? (
+      {isReplyRestricted ? (
         <div className="border-t border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
           {selectedChat?.assignment?.agent
             ? `Read-only: this conversation is assigned to ${selectedChat.assignment.agent.name}.`

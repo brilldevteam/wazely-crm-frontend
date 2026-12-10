@@ -1,5 +1,10 @@
 # Changelog
 
+## Supervisor conversation controls - 2026-12-10
+
+- Show the message composer on coworker and unassigned open conversations only when the agent's team can reply to all conversations.
+- Show conversation transfer controls for supervisors who can reassign any conversation while keeping unrelated coworker actions read-only.
+
 ## Live customer privacy - 2026-12-02
 
 - Refresh the open CRM immediately when an agent's Hide Phone Number setting changes so cached customer details are removed without requiring logout or a page reload.

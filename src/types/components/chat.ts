@@ -125,6 +125,7 @@ export interface GetMessagesResponse {
   messages: DateGroupedMessages[];
   conversation_access?: {
     can_reply: boolean;
+    can_transfer: boolean;
     is_assigned_to_me: boolean;
   };
   pagination?: {

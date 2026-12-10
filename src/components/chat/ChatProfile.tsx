@@ -44,6 +44,7 @@ import ProfileContactSummary from "./profile/ProfileContactSummary";
 import ProfileMediaAssets from "./profile/ProfileMediaAssets";
 import PlanFeature from "@/src/shared/PlanFeature";
 import { useFeatureAccess } from "@/src/hooks/useFeatureAccess";
+import { usePermissions } from "@/src/hooks/usePermissions";
 
 const ChatProfile = () => {
   const dispatch = useAppDispatch();
@@ -51,6 +52,7 @@ const ChatProfile = () => {
   const { selectedChat, selectedPhoneNumberId } = useSelector(
     (state: RootState) => state.chat,
   );
+  const { hasPermission } = usePermissions();
   const contactId = selectedChat?.contact?.id;
   const { isFeatureEnabled } = useFeatureAccess();
   const { selectedWorkspace } = useAppSelector((state) => state.workspace);
@@ -88,6 +90,7 @@ const ChatProfile = () => {
   );
   const chatbots = chatbotsResult?.data || [];
   const { user } = useAppSelector((state) => state.auth);
+  const canTransferConversation = user?.role !== "agent" || Boolean(selectedChat?.assignment?.is_mine) || hasPermission("transfer_any.conversations");
   const isAgent = user?.role === "agent";
   const isReadOnlyCoworker = isAgent && !selectedChat?.assignment?.is_mine;
   const [addChatNote, { isLoading: isAddingNote }] = useAddChatNoteMutation();
@@ -346,7 +349,7 @@ const ChatProfile = () => {
             onRemoveLabel={handleRemoveLabel}
           />
 
-          <PlanFeature feature="staff">
+          {canTransferConversation && <PlanFeature feature="staff">
             <ProfileTransferConversation
               contactId={contactId as string}
               phoneNumberId={selectedPhoneNumberId as string}
@@ -354,7 +357,7 @@ const ChatProfile = () => {
               currentAgentName={profileData?.assigned_agent?.name}
               onTransferred={() => { void refetchProfile(); }}
             />
-          </PlanFeature>
+          </PlanFeature>}
 
           {selectedWorkspace?.waba_type !== "baileys" &&
             <PlanFeature feature="whatsapp_calling">

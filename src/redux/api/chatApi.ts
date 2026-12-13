@@ -5,7 +5,7 @@ import { createOptimisticMessages, getTodayDateInfo } from "./utils/optimisticMe
 
 export const chatApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getRecentChats: builder.query<RecentChatData, { page?: number; limit?: number; search?: string; whatsapp_phone_number_id?: string; start_date?: string; end_date?: string; tags?: string; has_notes?: boolean; last_message_read?: boolean; is_assigned?: boolean; agent_id?: string }>({
+    getRecentChats: builder.query<RecentChatData, { page?: number; limit?: number; search?: string; whatsapp_phone_number_id?: string; start_date?: string; end_date?: string; tags?: string; has_notes?: boolean; last_message_read?: boolean; is_assigned?: boolean; agent_id?: string; segment_id?: string }>({
       query: (params) => {
         const queryParams = new URLSearchParams();
         if (!params.search) {
@@ -21,6 +21,7 @@ export const chatApi = baseApi.injectEndpoints({
         if (params.last_message_read !== undefined) queryParams.append("last_message_read", params.last_message_read.toString());
         if (params.is_assigned !== undefined) queryParams.append("is_assigned", params.is_assigned.toString());
         if (params.agent_id) queryParams.append("agent_id", params.agent_id);
+        if (params.segment_id) queryParams.append("segment_id", params.segment_id);
 
         return { url: `/whatsapp/chats?${queryParams.toString()}`, method: "GET" };
       },

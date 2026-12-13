@@ -150,6 +150,7 @@ const ChatSidebar = () => {
     tagLabel?: string;
     hasNotes?: boolean;
     agentId?: string;
+    segmentId?: string;
   }>({});
   const activeFilterCount = Object.keys(filters).length;
 
@@ -329,6 +330,7 @@ const ChatSidebar = () => {
       tags: filters.tagLabel,
       has_notes: filters.hasNotes,
       agent_id: activeTab === "mine" ? user?.id : filters.agentId,
+      segment_id: filters.segmentId,
       last_message_read: activeTab === "unread" ? false : undefined,
       is_assigned:
         activeTab === "assigned"

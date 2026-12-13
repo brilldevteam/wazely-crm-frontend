@@ -8,7 +8,11 @@ import { Label } from "@/src/elements/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/src/elements/ui/select";
 import { Switch } from "@/src/elements/ui/switch";
 import { useGetAgentDataQuery } from "@/src/redux/api/agentApi";
+import { useGetSegmentsQuery } from "@/src/redux/api/segmentApi";
 import { useGetTagsQuery } from "@/src/redux/api/tagsApi";
+import { useAppSelector } from "@/src/redux/hooks";
+import { usePermissions } from "@/src/hooks/usePermissions";
+import { getSegmentAccess } from "@/src/utils/segmentAccess";
 import { ChatFilterModalProps } from "@/src/types/components/chat";
 import { format, parse } from "date-fns";
 import { Filter, X } from "lucide-react";
@@ -20,10 +24,16 @@ const ChatFilterModal = ({ isOpen, onClose, onApply, initialFilters }: ChatFilte
   const [endDate, setEndDate] = useState(initialFilters.endDate || "");
   const [tagLabel, setTagLabel] = useState(initialFilters.tagLabel || "all");
   const [agentId, setAgentId] = useState(initialFilters.agentId || "all");
+  const [segmentId, setSegmentId] = useState(initialFilters.segmentId || "all");
   const [hasNotes, setHasNotes] = useState(initialFilters.hasNotes || false);
+
+  const { user } = useAppSelector((state) => state.auth);
+  const { hasPermission } = usePermissions();
+  const { canView: canViewSegments } = getSegmentAccess(user?.role, hasPermission);
 
   const { data: tagsData } = useGetTagsQuery({});
   const { data: agentsData } = useGetAgentDataQuery({ limit: 1000 });
+  const { data: segmentsData, refetch: refetchSegments } = useGetSegmentsQuery({}, { skip: !canViewSegments });
 
   const handleApply = () => {
     onApply({
@@ -31,6 +41,7 @@ const ChatFilterModal = ({ isOpen, onClose, onApply, initialFilters }: ChatFilte
       endDate: endDate || undefined,
       tagLabel: tagLabel === "all" ? undefined : tagLabel,
       agentId: agentId === "all" ? undefined : agentId,
+      segmentId: segmentId === "all" ? undefined : segmentId,
       hasNotes: hasNotes || undefined,
     });
     onClose();
@@ -41,6 +52,7 @@ const ChatFilterModal = ({ isOpen, onClose, onApply, initialFilters }: ChatFilte
     setEndDate("");
     setTagLabel("all");
     setAgentId("all");
+    setSegmentId("all");
     setHasNotes(false);
     onApply({});
     onClose();
@@ -106,6 +118,28 @@ const ChatFilterModal = ({ isOpen, onClose, onApply, initialFilters }: ChatFilte
               </Select>
             </div>
           </PlanFeature>
+
+          {/* Segment Filter */}
+          {canViewSegments && (
+            <div className="space-y-2">
+              <Label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Segments</Label>
+              <Select value={segmentId} onValueChange={setSegmentId} onOpenChange={(open) => { if (open) void refetchSegments(); }}>
+                <SelectTrigger className="w-full h-10 bg-(--input-color) dark:bg-(--page-body-bg) border-slate-200 dark:border-none rounded-lg focus:ring-primary dark:hover:bg-(--page-body-bg)">
+                  <SelectValue placeholder="All Segments" />
+                </SelectTrigger>
+                <SelectContent className="dark:bg-(--page-body-bg)">
+                  <SelectItem className=" dark:hover:bg-(--card-color)" value="all">
+                    All Segments
+                  </SelectItem>
+                  {segmentsData?.data?.segments?.map((segment: any) => (
+                    <SelectItem className=" dark:hover:bg-(--card-color)" key={segment._id} value={segment._id}>
+                      {segment.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
 
           {/* Date Range Filter */}
           <div className="space-y-2">

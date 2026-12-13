@@ -1,5 +1,13 @@
 # Changelog
 
+## Customer numbers and segments in chat - 2026-12-12
+
+- Add an Assign Segment section to the chat's Contact Overview and a segment filter to the chat list filters.
+- Show segment controls only when the agent's team permissions allow them: viewing is needed for the section and the filter, updating to add, and deleting to remove.
+- Show the customer's phone number under their name in Contact Overview when WhatsApp shares it, and stop showing WhatsApp's internal ID there.
+- Keep a coworker's resolved conversation read-only for agents who can reply to all conversations.
+- Show the full permission name on hover in the team permission picker.
+
 ## Supervisor conversation controls - 2026-12-10
 
 - Show the message composer on coworker and unassigned open conversations only when the agent's team can reply to all conversations.

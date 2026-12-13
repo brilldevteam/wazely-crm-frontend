@@ -57,7 +57,8 @@ const ChatArea: React.FC<ChatAreaProps> = ({ contactId, phoneNumberId, contactNa
   const { selectedChat, selectedPhoneNumberId, isMobileScreen, replyToMessage } = useAppSelector((state: RootState) => state.chat);
   const canReplyToAllConversations = hasPermission("reply_all.conversations");
   const isCoworkerConversation = isAgent && !selectedChat?.assignment?.is_mine;
-  const isReplyRestricted = isCoworkerConversation && !canReplyToAllConversations;
+  // A coworker's resolved chat stays read-only: only its owner can reopen it.
+  const isReplyRestricted = isCoworkerConversation && (!canReplyToAllConversations || selectedChat?.contact?.chat_status === "resolved");
   const { selectedWorkspace } = useAppSelector((state) => state.workspace);
   const isBaileys = selectedWorkspace?.waba_type === "baileys";
 

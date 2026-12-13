@@ -509,13 +509,14 @@ export interface ChatAttachmentMenuProps {
 export interface ChatFilterModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onApply: (filters: { startDate?: string; endDate?: string; tagLabel?: string; hasNotes?: boolean; agentId?: string }) => void;
+  onApply: (filters: { startDate?: string; endDate?: string; tagLabel?: string; hasNotes?: boolean; agentId?: string; segmentId?: string }) => void;
   initialFilters: {
     startDate?: string;
     endDate?: string;
     tagLabel?: string;
     hasNotes?: boolean;
     agentId?: string;
+    segmentId?: string;
   };
 }
 
@@ -612,6 +613,18 @@ export interface ProfileAssignChatbotProps {
   onUnassign: () => void;
   isLoading: boolean;
   isUnassigning: boolean;
+}
+
+export interface ProfileAssignSegmentProps {
+  segments: { _id: string; name: string }[];
+  assignedSegments: { _id: string; name: string }[];
+  onAssign: (segmentId: string) => void;
+  onUnassign: (segmentId: string) => void;
+  isLoading: boolean;
+  removingSegmentId?: string | null;
+  canAdd: boolean;
+  canRemove: boolean;
+  onOpen?: () => void;
 }
 
 export interface ProfileClearChatProps {

@@ -14,6 +14,11 @@ import {
   useUnassignChatbotMutation,
 } from "@/src/redux/api/chatApi";
 import { useGetChatbotsQuery } from "@/src/redux/api/chatbotApi";
+import {
+  useAddContactsToSegmentMutation,
+  useGetSegmentsQuery,
+  useRemoveContactsFromSegmentMutation,
+} from "@/src/redux/api/segmentApi";
 import { useDeleteContactMutation } from "@/src/redux/api/contactApi";
 import { useCreateTagMutation } from "@/src/redux/api/tagsApi";
 import {
@@ -38,6 +43,7 @@ import TagModal from "../tags/TagModal";
 import ProfileTransferConversation from "./profile/ProfileTransferConversation";
 import ProfileAssignAICallAgent from "./profile/ProfileAssignAICallAgent";
 import ProfileAssignChatbot from "./profile/ProfileAssignChatbot";
+import ProfileAssignSegment from "./profile/ProfileAssignSegment";
 import ProfileChatNote from "./profile/ProfileChatNote";
 import ProfileClearChat from "./profile/ProfileClearChat";
 import ProfileContactSummary from "./profile/ProfileContactSummary";
@@ -45,6 +51,7 @@ import ProfileMediaAssets from "./profile/ProfileMediaAssets";
 import PlanFeature from "@/src/shared/PlanFeature";
 import { useFeatureAccess } from "@/src/hooks/useFeatureAccess";
 import { usePermissions } from "@/src/hooks/usePermissions";
+import { getSegmentAccess } from "@/src/utils/segmentAccess";
 
 const ChatProfile = () => {
   const dispatch = useAppDispatch();
@@ -90,9 +97,27 @@ const ChatProfile = () => {
   );
   const chatbots = chatbotsResult?.data || [];
   const { user } = useAppSelector((state) => state.auth);
+  const segmentAccess = getSegmentAccess(user?.role, hasPermission);
+  const { data: segmentsResult, refetch: refetchSegments } = useGetSegmentsQuery({}, { skip: !segmentAccess.canAdd });
+  const segments = segmentsResult?.data?.segments || [];
   const canTransferConversation = user?.role !== "agent" || Boolean(selectedChat?.assignment?.is_mine) || hasPermission("transfer_any.conversations");
   const isAgent = user?.role === "agent";
   const isReadOnlyCoworker = isAgent && !selectedChat?.assignment?.is_mine;
+
+  // Keep the open chat's assignment in step with the transfer so the
+  // read-only banner and controls show the new owner without a reload.
+  const refreshAssignmentAfterTransfer = async () => {
+    const result = await refetchProfile();
+    if (!selectedChat) return;
+    const agent = result.data?.assigned_agent;
+    const agentId = agent?._id ? String(agent._id) : null;
+    dispatch(selectChat({
+      ...selectedChat,
+      assignment: agentId
+        ? { status: "assigned", agent: { id: agentId, name: agent.name }, team: null, is_mine: agentId === String(user?.id) }
+        : { status: "waiting", agent: null, team: null, is_mine: false },
+    }));
+  };
   const [addChatNote, { isLoading: isAddingNote }] = useAddChatNoteMutation();
   const [deleteChatNote] = useDeleteChatNoteMutation();
   const [deleteContact] = useDeleteContactMutation();
@@ -109,6 +134,10 @@ const ChatProfile = () => {
     useAssignChatbotMutation();
   const [unassignChatbot, { isLoading: isUnassigningChatbot }] =
     useUnassignChatbotMutation();
+  const [addContactsToSegment, { isLoading: isAssigningSegment }] =
+    useAddContactsToSegmentMutation();
+  const [removeContactsFromSegment] = useRemoveContactsFromSegmentMutation();
+  const [removingSegmentId, setRemovingSegmentId] = useState<string | null>(null);
 
   const [isTagModalOpen, setIsTagModalOpen] = useState(false);
   const [isDeletingContactModalOpen, setIsDeletingContactModalOpen] =
@@ -189,6 +218,29 @@ const ChatProfile = () => {
       toast.success(t("chatbot_unassigned_success", { defaultValue: "Chatbot unassigned successfully" }));
     } catch {
       toast.error(t("failed_to_unassign_chatbot", { defaultValue: "Failed to unassign chatbot" }));
+    }
+  };
+
+  const handleAssignSegment = async (segmentId: string) => {
+    try {
+      await addContactsToSegment({ segmentId, contactIds: [contactId as string] }).unwrap();
+      await refetchProfile();
+      toast.success(t("segment_assigned_success", { defaultValue: "Segment assigned successfully" }));
+    } catch {
+      toast.error(t("failed_to_assign_segment", { defaultValue: "Failed to assign segment" }));
+    }
+  };
+
+  const handleUnassignSegment = async (segmentId: string) => {
+    setRemovingSegmentId(segmentId);
+    try {
+      await removeContactsFromSegment({ segmentId, contactIds: [contactId as string] }).unwrap();
+      await refetchProfile();
+      toast.success(t("segment_removed_success", { defaultValue: "Segment removed successfully" }));
+    } catch {
+      toast.error(t("failed_to_remove_segment", { defaultValue: "Failed to remove segment" }));
+    } finally {
+      setRemovingSegmentId(null);
     }
   };
 
@@ -355,7 +407,7 @@ const ChatProfile = () => {
               phoneNumberId={selectedPhoneNumberId as string}
               currentAgentId={profileData?.assigned_agent?._id || profileData?.contact?.assigned_agent}
               currentAgentName={profileData?.assigned_agent?.name}
-              onTransferred={() => { void refetchProfile(); }}
+              onTransferred={() => { void refreshAssignmentAfterTransfer(); }}
             />
           </PlanFeature>}
 
@@ -396,6 +448,21 @@ const ChatProfile = () => {
               onUnassign={handleUnassignChatbot}
               isLoading={isAssigningChatbot}
               isUnassigning={isUnassigningChatbot}
+            />
+          )}
+
+          {segmentAccess.showBox && (
+            <ProfileAssignSegment
+              segments={segments}
+              assignedSegments={profileData?.segments || []}
+              onAssign={handleAssignSegment}
+              onUnassign={handleUnassignSegment}
+              isLoading={isAssigningSegment}
+              removingSegmentId={removingSegmentId}
+              canAdd={segmentAccess.canAdd}
+              canRemove={segmentAccess.canRemove}
+              // A segment added in another tab shows up when the list is opened.
+              onOpen={() => { void refetchSegments(); }}
             />
           )}
 

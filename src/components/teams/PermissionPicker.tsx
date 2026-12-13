@@ -31,7 +31,7 @@ const SubmoduleItem = memo(({ sub, isSelected, onToggle }: { sub: TeamPermission
       }}
     >
       <CustomCheckbox checked={isSelected} />
-      <span className={`text-sm font-semibold select-none flex-1 truncate transition-colors ${isSelected ? "text-primary" : "text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-slate-200"}`}>{sub.name.replace(/_/g, " ")}</span>
+      <span title={sub.name.replace(/_/g, " ")} className={`text-sm font-semibold select-none flex-1 truncate transition-colors ${isSelected ? "text-primary" : "text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-slate-200"}`}>{sub.name.replace(/_/g, " ")}</span>
     </div>
   );
 });

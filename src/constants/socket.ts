@@ -13,6 +13,7 @@ export const SOCKET = {
     Agent_Presence: "agent:presence",
     Chat_Assigned: "chat:assigned",
     Chat_Queue_Updated: "chat:queue-updated",
+    Contact_Updated: "whatsapp:contact_updated",
   },
   Emitters: {
     Message_Delivered: "message-delivered",

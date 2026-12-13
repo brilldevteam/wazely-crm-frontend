@@ -377,6 +377,14 @@ export const chatApi = baseApi.injectEndpoints({
       }),
       providesTags: (result, error, { contact_id }) => [{ type: "Chats", id: contact_id }],
     }),
+    requestPhoneNumber: builder.mutation<{ success: boolean; requested_at: string }, { contact_id: string; whatsapp_phone_number_id: string }>({
+      query: (body) => ({
+        url: "/whatsapp/request-phone-number",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (result, error, { contact_id }) => [{ type: "Chats", id: contact_id }],
+    }),
     assignAgent: builder.mutation<void, { contact_id: string; agent_id: string; whatsapp_phone_number_id: string }>({
       query: (body) => ({
         url: "/whatsapp/assign-chat",
@@ -660,7 +668,8 @@ export const {
   useLazyGetMessagesQuery, 
   useSendMessageMutation, 
   useGetContactProfileQuery, 
-  useAssignAgentMutation, 
+  useAssignAgentMutation,
+  useRequestPhoneNumberMutation,
   useGetConversationTransferOptionsQuery,
   useTransferConversationMutation,
   useUnassignAgentMutation, 

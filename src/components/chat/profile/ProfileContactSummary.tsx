@@ -7,13 +7,13 @@ import { ProfileContactSummaryProps } from "@/src/types/components/chat";
 import { getInitials } from "@/src/utils";
 import { getContactHeading } from "@/src/utils/contactHeading";
 import { maskSensitiveData } from "@/src/utils/masking";
-import { Trash2 } from "lucide-react";
+import { Phone, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useChatTheme } from "@/src/hooks/useChatTheme";
 import ProfileChatLabel from "./ProfileChatLabel";
 import PlanFeature from "@/src/shared/PlanFeature";
 
-const ProfileContactSummary = ({ profileData, onDelete, onOpenTagModal, onRemoveLabel }: ProfileContactSummaryProps) => {
+const ProfileContactSummary = ({ profileData, onDelete, onOpenTagModal, onRemoveLabel, phoneRequest, isRequestingPhone, onAskForNumber }: ProfileContactSummaryProps) => {
   const { isCustom } = useChatTheme();
   const { user } = useAppSelector((state) => state.auth);
   const { app_name, is_demo_mode, userSetting } = useAppSelector((state) => state.setting);
@@ -37,6 +37,16 @@ const ProfileContactSummary = ({ profileData, onDelete, onOpenTagModal, onRemove
         </span>
       )}
       <p className="text-sm text-slate-500 dark:text-gray-500 truncate">{profileData?.contact?.status}</p>
+      {phoneRequest?.show && (
+        phoneRequest.waiting ? (
+          <span className="text-xs text-slate-500 dark:text-gray-400 mt-2">Number requested. Waiting for the customer to share it.</span>
+        ) : (
+          <Button variant="outline" size="sm" className="mt-2 h-8 gap-1.5 text-xs" disabled={isRequestingPhone} onClick={onAskForNumber} title="WhatsApp asks the customer to share their phone number">
+            <Phone size={14} />
+            {isRequestingPhone ? "Asking..." : "Ask for number"}
+          </Button>
+        )
+      )}
       {!isAgent && (
         <Button variant="ghost" size="icon" className="absolute top-2 right-2 h-8 w-8 text-rose-500 hover:text-rose-600 bg-rose-50 hover:bg-rose-50 dark:bg-red-900/20 dark:hover:bg-rose-500/10 rounded-lg" onClick={onDelete}>
           <Trash2 size={20} />

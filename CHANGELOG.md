@@ -1,5 +1,11 @@
 # Changelog
 
+## Ask a QR customer for their number - 2026-12-13
+
+- Add an "Ask for number" button to Contact Overview for QR (WhatsApp Web) chats whose number is hidden. It shows for the owner, the assigned agent and agents allowed to reply to all open conversations.
+- Show "Number requested. Waiting for the customer to share it." for 24 hours after a request.
+- Refresh the chat list and Contact Overview as soon as the customer shares their number.
+
 ## Customer numbers and segments in chat - 2026-12-12
 
 - Add an Assign Segment section to the chat's Contact Overview and a segment filter to the chat list filters.

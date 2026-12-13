@@ -454,6 +454,9 @@ export interface ProfileContactSummaryProps {
   onDelete: () => void;
   onOpenTagModal: () => void;
   onRemoveLabel: (id: string) => void;
+  phoneRequest?: { show: boolean; waiting: boolean };
+  isRequestingPhone?: boolean;
+  onAskForNumber?: () => void;
 }
 
 export type MediaType = "images" | "videos" | "audios" | "documents" | "locations";

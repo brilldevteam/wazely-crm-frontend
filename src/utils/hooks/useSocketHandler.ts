@@ -810,6 +810,16 @@ export const useSocketHandler = () => {
     [dispatch, user, selectedWorkspace, isAgent]
   );
 
+  // A customer's number arrived without a message (they shared it): refresh the chat list and contact panel.
+  const handleContactUpdated = useCallback(
+    (data: { user_id?: string }) => {
+      const isCorrectUser = !data.user_id || data.user_id === user?.id || data.user_id === selectedWorkspace?.user_id;
+      if (!isCorrectUser) return;
+      dispatch(chatApi.util.invalidateTags(["Chats"]));
+    },
+    [dispatch, user, selectedWorkspace]
+  );
+
   // Someone in the business went online/offline or changed Available/Away.
   const handleAgentPresence = useCallback(
     (data: { user_id?: string; agent_id?: string }) => {
@@ -838,6 +848,7 @@ export const useSocketHandler = () => {
     socket.on(SOCKET.Listeners.Chat_Assigned, handleChatAssigned);
     socket.on(SOCKET.Listeners.Agent_Presence, handleAgentPresence);
     socket.on(SOCKET.Listeners.Chat_Queue_Updated, handleQueueUpdated);
+    socket.on(SOCKET.Listeners.Contact_Updated, handleContactUpdated);
 
     return () => {
       socket.off(SOCKET.Listeners.Whatsapp_Message, handleMessage);
@@ -848,8 +859,9 @@ export const useSocketHandler = () => {
       socket.off(SOCKET.Listeners.Chat_Assigned, handleChatAssigned);
       socket.off(SOCKET.Listeners.Agent_Presence, handleAgentPresence);
       socket.off(SOCKET.Listeners.Chat_Queue_Updated, handleQueueUpdated);
+      socket.off(SOCKET.Listeners.Contact_Updated, handleContactUpdated);
     };
-  }, [handleMessage, handleStatusUpdate, handleConnectionUpdate, handleSnoozeReminder, handleAgentEscalation, handleChatAssigned, handleAgentPresence, handleQueueUpdated, user?.id, selectedWorkspace?.user_id]);
+  }, [handleMessage, handleStatusUpdate, handleConnectionUpdate, handleSnoozeReminder, handleAgentEscalation, handleChatAssigned, handleAgentPresence, handleQueueUpdated, handleContactUpdated, user?.id, selectedWorkspace?.user_id]);
 
   useEffect(() => {
     return () => {

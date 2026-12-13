@@ -12,6 +12,7 @@ import {
   useGetContactProfileQuery,
   useAssignChatbotMutation,
   useUnassignChatbotMutation,
+  useRequestPhoneNumberMutation,
 } from "@/src/redux/api/chatApi";
 import { useGetChatbotsQuery } from "@/src/redux/api/chatbotApi";
 import {
@@ -52,6 +53,7 @@ import PlanFeature from "@/src/shared/PlanFeature";
 import { useFeatureAccess } from "@/src/hooks/useFeatureAccess";
 import { usePermissions } from "@/src/hooks/usePermissions";
 import { getSegmentAccess } from "@/src/utils/segmentAccess";
+import { getPhoneRequestState } from "@/src/utils/phoneRequest";
 
 const ChatProfile = () => {
   const dispatch = useAppDispatch();
@@ -121,6 +123,24 @@ const ChatProfile = () => {
   const [addChatNote, { isLoading: isAddingNote }] = useAddChatNoteMutation();
   const [deleteChatNote] = useDeleteChatNoteMutation();
   const [deleteContact] = useDeleteContactMutation();
+  const [requestPhoneNumber, { isLoading: isRequestingPhone }] = useRequestPhoneNumberMutation();
+  const phoneRequest = getPhoneRequestState({
+    phoneRequest: profileData?.phone_request,
+    isAgent,
+    isMine: Boolean(selectedChat?.assignment?.is_mine),
+    canReplyAll: hasPermission("reply_all.conversations"),
+    isResolved: selectedChat?.contact?.chat_status === "resolved",
+  });
+
+  const handleAskForNumber = async () => {
+    if (!contactId || !selectedPhoneNumberId) return;
+    try {
+      await requestPhoneNumber({ contact_id: contactId, whatsapp_phone_number_id: selectedPhoneNumberId as string }).unwrap();
+      toast.success("Request sent. The number shows here when the customer shares it.");
+    } catch (error: any) {
+      toast.error(error?.data?.message || "Could not ask for the number");
+    }
+  };
   const [createTag, { isLoading: isCreatingTag }] = useCreateTagMutation();
   const [addChatTag, { isLoading: isAddingChatTag }] = useAddChatTagMutation();
   const [deleteChatTag] = useDeleteChatTagMutation();
@@ -397,6 +417,9 @@ const ChatProfile = () => {
           <ProfileContactSummary
             profileData={profileData}
             onDelete={handleDeleteContact}
+            phoneRequest={phoneRequest}
+            isRequestingPhone={isRequestingPhone}
+            onAskForNumber={handleAskForNumber}
             onOpenTagModal={() => setIsTagModalOpen(true)}
             onRemoveLabel={handleRemoveLabel}
           />
